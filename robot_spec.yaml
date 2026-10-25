@@ -1,0 +1,101 @@
+# Публічна версія: розміри, маси й привід — вигаданий демо-робот, не реальний.
+# Єдине джерело правди для симу, тренування і прошивки.
+# Усі одиниці — SI (м, кг, с, рад, Н, Н·м), якщо не вказано інше.
+# Поля з "rand" — діапазони для domain randomization (рівномірний розподіл).
+
+robot:
+  class: "3kg robot sumo"
+  mass: 3.0
+  mass_rand: [2.8, 3.0]
+  footprint: [0.200, 0.200]       # довжина x ширина корпусу
+  height: 0.110
+  # Система координат робота: x — вперед, y — вліво, початок — геометричний центр корпусу.
+  com_x_from_axle: 0.015           # ЦМ попереду осі коліс
+  com_x_from_axle_rand: [0.005, 0.030]
+  yaw_inertia: null                # null → m*(a²+b²)/12
+
+  front:
+    type: wedge                    # клин/лопата, ковзає по рингу
+    contact_x: 0.100               # кромка лопати від центру
+    friction_mu: 0.3               # тертя лопати по рингу
+    friction_mu_rand: [0.15, 0.5]
+
+  drive:
+    layout: "diff drive, 2 rear wheels"
+    wheel_diameter: 0.065
+    wheel_width: 0.040
+    track_width: 0.155             # центр-центр
+    axle_x: -0.055                 # вісь коліс від центру
+    tire_mu: 0.9
+    tire_mu_rand: [0.6, 1.1]
+
+  motors:
+    model: "worm gearmotor (demo values)"
+    est_16v: {no_load_rpm: 220, stall_torque_nm: 0.90, stall_current_a: 3.0}
+    strength_rand: [0.7, 1.15]     # множник на момент (розкид між моторами, нагрів)
+    left_right_mismatch_rand: [0.9, 1.1]
+    self_locking: true             # черв'як: зовнішня сила не провертає колесо
+    deadband_pwm_rand: [0.05, 0.15]
+    time_constant_s_rand: [0.02, 0.06]
+    encoders: false                # TODO: рекомендовано поставити
+
+  power:
+    battery: "4S LiPo"
+    voltage_rand: [14.0, 16.8]
+    nominal_v_for_motor_model: 16.0
+
+  sensors:
+    opponent_ir:
+      model: "E18-D80NK (digital, NPN, active-low, 5 V)"
+      count: 3
+      # [x, y, кут у градусах] від центру корпусу; кут + — вліво
+      mounts:
+        - [0.070, 0.055, 15.0]
+        - [0.070, 0.000, 0.0]
+        - [0.070, -0.055, -15.0]
+      range: 1.0                   # бажана дальність у симі
+      range_rand: [0.6, 1.0]       # реальний E18 зазвичай до ~0.8 м
+      beam_half_angle_deg: 3.0     # промінь з невеликим конусом
+      latency_s_rand: [0.002, 0.010]
+      false_negative_p: 0.03
+      false_positive_p: 0.005
+      crosstalk: true              # однакові E18 на суперникові можуть засвітити наші
+    edge:
+      count: 4
+      mounts:                      # кути квадрата по центру корпусу
+        - [0.080, 0.080]
+        - [0.080, -0.080]
+        - [-0.080, 0.080]
+        - [-0.080, -0.080]
+      latency_s_rand: [0.001, 0.005]
+    battery_adc: true
+
+controller:
+  mcu: "Arduino Nano (ATmega328P, 16 MHz, 2 KB SRAM, 32 KB flash, no FPU)"
+  control_rate_hz: 100
+  control_rate_rand_hz: [80, 120]  # джитер циклу
+  physics_dt_s: 0.002
+  policy:
+    obs_frame_stack: 3
+    hidden: [32, 32]
+    activation: relu
+    quantization: int8             # ваги в PROGMEM, int32 акумулятор
+  action: "[u_left, u_right] in [-1, 1] → PWM"
+  slew_limit_per_step: 0.25        # обмеження зміни PWM за цикл (є і в симі, і в прошивці)
+
+arena:
+  ring_diameter: 1.54              # TODO: реальне дохьо (може бути більше)
+  ring_diameter_rand: [1.54, 1.80]
+  edge_line_width: 0.05
+  start_modes: [face_to_face, side_by_side, back_to_back, random]
+
+opponent:
+  hardware: "ідентичний робот (той самий корпус, мотори, Nano, сенсори)"
+  brain: "хардкод FSM"
+  fsm: "SEARCH (крутиться/їде) → бачить ІЧ → ATTACK (прямо/доворот на бокові) → бачить край → ESCAPE (назад + розворот)"
+  variants: [aggressive, cautious_edge_waiter, spinner, random_walker]
+  params_rand: true                # швидкості, кути, таймінги FSM рандомізуються
+
+match:
+  timeout_s: 20
+  start_delay_s: 0                 # у реальних правилах 5 с — відтворює прошивка
