@@ -29,7 +29,6 @@ robot:
   drive:
     layout: "diff drive, 2 rear wheels"
     wheel_diameter: 0.065
-    wheel_diameter_rand: [0.055, 0.075]
     wheel_width: 0.040
     track_width: 0.155             # центр-центр
     axle_x: -0.055                 # вісь коліс від центру
