@@ -82,13 +82,13 @@ def evaluate(
     }
 
 
-@torch.no_grad()
 def _free_gpu() -> None:
     """Hand torch's cached blocks back before/after building an eval env next to the training one."""
     gc.collect()
     torch.cuda.empty_cache()
 
 
+@torch.no_grad()  # without it every env step stays in the autograd graph and memory grows until the match ends
 def evaluate_many(
     actor: Actor,
     spec: dict[str, Any],
