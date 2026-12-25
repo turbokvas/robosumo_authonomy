@@ -1,0 +1,48 @@
+source: sim3d/demo_assets.py (demo robot, not real hardware)
+body_length: 0.2
+body_width: 0.2
+body_height: 0.11
+body_volume_m3: 0.0028614425000000002
+wedge_tip_x: 0.1
+wheel_radius: 0.0325
+wheel_volume_m3: 0.0001327322896141688
+wheel_width: 0.04
+track_width: 0.155
+axle_x: -0.055
+axle_z: 0.032
+wheel_bottom_z: -0.0005000000000000004
+collision_boxes:
+- name: main
+  pos:
+  - -0.0225
+  - 0.0
+  - 0.0565
+  size:
+  - 0.07750000000000001
+  - 0.1
+  - 0.0535
+  pitch_deg: 0.0
+- name: scoop0
+  pos:
+  - 0.08691841829835521
+  - 0.0
+  - 0.003108407832104958
+  size:
+  - 0.01225765067213126
+  - 0.1
+  - 0.0004
+  pitch_deg: 11.76828893202065
+- name: scoop1
+  pos:
+  - 0.06482111456180002
+  - 0.0
+  - 0.010642229123600033
+  size:
+  - 0.01118033988749895
+  - 0.1
+  - 0.0004
+  pitch_deg: 26.565051177077986
+blade_edge:
+  x: 0.099
+  z: 0.001
+  radius: 0.001

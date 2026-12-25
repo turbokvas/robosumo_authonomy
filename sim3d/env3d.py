@@ -4,7 +4,7 @@ SumoTask, the league, PPO and eval run on top of it unchanged (cfg `env.sim: 3d`
 the spec, randomization batch and the derived parameters (physics.make_params: masses, CoM, friction, motors —
 pushed into the MuJoCo model per world), start poses, the firmware layer (slew, deadband compensation), motor
 deadband and lag, sensor latency/noise/crosstalk, encoder/IMU models, match rules. What is 3D: rigid-body contact
-of the CAD geometry (wedge lifting, wheels leaving the ground, falling off the platform), E18 beams as real rays.
+of the robot geometry (sim3d/demo_assets.py or your own CAD) (wedge lifting, wheels leaving the ground, falling off the platform), E18 beams as real rays.
 
 The 2D-compatible `state` is a view refreshed every control tick: pos = CoM xy, theta = yaw, vel = CoM velocity xy,
 omega = yaw rate, wheel_w, u_lag; `lift` = how far the CoM is above its resting height (/ 0.05 m) and `wedge` =
@@ -127,7 +127,6 @@ class SumoEnv3D:
         seed: int | None = None,
         use_graph: bool = True,
     ):
-        assert torch.device(device).type == "cuda", "SumoEnv3D runs on the GPU"
         self.spec, self.n, self.device, self.randomize = spec, num_envs, device, randomize
         self.gen = torch.Generator(device=device)
         if seed is not None:
@@ -150,10 +149,16 @@ class SumoEnv3D:
         self.wheel_share = geo_m["wheel_volume_m3"] / (geo_m["body_volume_m3"] + 2 * geo_m["wheel_volume_m3"])
 
         wp.init()
+        # CPU: slow, for tests and a first look without an NVIDIA card; training needs CUDA
+        self.cuda = torch.device(device).type == "cuda"
+        if not self.cuda:
+            wp.set_device("cpu")
+            use_graph = False
         # Warp works on its own stream (a graph cannot be captured on torch's legacy default stream); the two
         # streams are ordered with events around every Warp call (_to_warp / _to_torch)
-        self._wp_stream = wp.get_stream("cuda:0")
-        self._torch_stream = wp.stream_from_torch(torch.cuda.current_stream())
+        if self.cuda:
+            self._wp_stream = wp.get_stream("cuda:0")
+            self._torch_stream = wp.stream_from_torch(torch.cuda.current_stream())
         self.mjm = mujoco.MjModel.from_xml_string(scene_xml(spec))
         self.substeps = round(1 / (get(spec, "controller.control_rate_hz") * get(spec, "sim.sim3d.physics_dt_s")))
         self.platform = get(spec, "sim.sim3d.platform")
@@ -265,7 +270,7 @@ class SumoEnv3D:
                 self.m_body_pos[idx, wb, 2] = self.axle_z + (p.wheel_r[idx, r] - self.cad_wheel_r)
             for g in self.body_geoms[r]:
                 self.m_friction[idx, g, 0] = p.scoop_mu[idx, r]
-            # blade edge: front stays at the CAD tip, bottom on the ring (the plates start inside it)
+            # blade edge: front stays at the wedge tip, bottom on the ring (the plates start inside it)
             e, er = self.edge_geom[r], edge_r[:, r]
             self.m_size[idx, e, 0] = er
             self.m_rbound[idx, e] = er + self.edge_half_len
@@ -323,10 +328,12 @@ class SumoEnv3D:
         self.sensors.prime3d(idx)
 
     def _to_warp(self) -> None:
-        self._wp_stream.wait_stream(self._torch_stream)
+        if self.cuda:
+            self._wp_stream.wait_stream(self._torch_stream)
 
     def _to_torch(self) -> None:
-        self._torch_stream.wait_stream(self._wp_stream)
+        if self.cuda:
+            self._torch_stream.wait_stream(self._wp_stream)
 
     def _substeps(self) -> None:
         for _ in range(self.substeps):

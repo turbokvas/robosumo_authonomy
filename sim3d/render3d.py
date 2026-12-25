@@ -20,14 +20,14 @@ from sumo.env import SumoTask
 from train.eval import load_actor
 
 
-def record(ckpt: str, opponent: str, matches: int, seconds: float, seed: int, collision: bool = False) -> tuple:
-    actor, spec, cfg = load_actor(ckpt, "cuda")
+def record(ckpt: str, opponent: str, matches: int, seconds: float, seed: int, device: str = "cuda") -> tuple:
+    actor, spec, cfg = load_actor(ckpt, device)
     cfg = {**cfg, "env": {**cfg["env"], "sim": "3d"}}
-    task = SumoTask(spec, cfg, matches, "cuda", seed, sensors="installed")
+    task = SumoTask(spec, cfg, matches, device, seed, sensors="installed")
     task.set_opponents({opponent: 1.0})
-    task._new_episodes(torch.ones(matches, dtype=torch.bool, device="cuda"))
+    task._new_episodes(torch.ones(matches, dtype=torch.bool, device=device))
     env = task.env
-    frames, finished = [], torch.zeros(matches, dtype=torch.bool, device="cuda")
+    frames, finished = [], torch.zeros(matches, dtype=torch.bool, device=device)
     with torch.no_grad():
         for _ in range(round(seconds * 100)):
             frames.append(env.qpos.cpu().numpy().copy())
@@ -75,10 +75,11 @@ def main() -> None:
     ap.add_argument("--matches", type=int, default=4)
     ap.add_argument("--seconds", type=float, default=8.0)
     ap.add_argument("--seed", type=int, default=2024)
-    ap.add_argument("--collision", action="store_true", help="draw the collision pieces instead of the CAD mesh")
+    ap.add_argument("--collision", action="store_true", help="draw the collision pieces instead of the mesh")
+    ap.add_argument("--device", default="cuda", help="cpu works too, slowly")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    spec, q = record(a.ckpt, a.opponent, a.matches, a.seconds, a.seed)
+    spec, q = record(a.ckpt, a.opponent, a.matches, a.seconds, a.seed, a.device)
     print(render(load_spec(), q, a.out, collision=a.collision))
 
 

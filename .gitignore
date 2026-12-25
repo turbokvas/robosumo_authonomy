@@ -4,3 +4,10 @@ __pycache__/
 .pytest_cache/
 runs/
 *.mp4
+
+# real robot: spec, CAD and meshes stay out of the public repo (see README, "Your own robot")
+private/
+*.step
+*.stp
+*.f3d
+.env

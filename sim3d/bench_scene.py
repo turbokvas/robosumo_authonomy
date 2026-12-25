@@ -1,8 +1,8 @@
 """3D feasibility check (spike before M6): two primitive robots on a raised dohyo, batched in MuJoCo Warp.
 
 Geometry and masses come from robot_spec.yaml; the body is a box, the front wedge a thin sloped box, wheels are
-cylinders on hinge joints with velocity actuators (torque-limited). Not the final model: the Fusion meshes replace
-the primitives later. Measures env-steps/s for N parallel worlds (one env-step = one 10 ms control period).
+cylinders on hinge joints with velocity actuators (torque-limited). A spike, not the final model (that is
+sim3d/model.py). Measures env-steps/s for N parallel worlds (one env-step = one 10 ms control period).
 
     uv run python -m sim3d.bench_scene --worlds 1024 4096 8192
 """
@@ -29,7 +29,7 @@ def robot_xml(name: str, x: float, yaw_deg: float, spec: dict, rgba: str) -> str
     axle_x = get(spec, "robot.drive.axle_x")
     mass = get(spec, "robot.mass")
     wedge_len = 0.06
-    wedge_angle = 20.0  # deg from the ground; placeholder until the Fusion mesh
+    wedge_angle = 20.0  # deg from the ground
     body_mass = mass - 2 * 0.1
     z0 = r  # axle height
     return f"""

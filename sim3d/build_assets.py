@@ -1,8 +1,11 @@
-"""STEP from Fusion → MuJoCo assets in the robot frame, plus a geometry report against robot_spec.yaml.
+"""Your own robot: STEP from Fusion → MuJoCo assets in the robot frame, plus a geometry report against the spec.
+
+The repo itself uses the demo robot (sim3d/demo_assets.py); this is the pipeline the real one went through. It expects
+a STEP with exactly three solids (body with a front scoop, two wheels). Without SUMO_ASSETS it overwrites the demo.
 
 Robot frame (same as the 2D sim): x forward, y left, z up; origin at the footprint's geometric centre, on the
 ground plane (z = 0 at the wedge tip). The Fusion export has the wedge towards −X, so the frame is rotated 180°
-about z and shifted. Outputs (sim3d/assets/generated/, regenerated from the STEP, not edited by hand):
+about z and shifted. Outputs (assets directory, regenerated from the STEP, not edited by hand):
     body.stl              visual mesh of the body
     body_col_XX.stl       convex slabs of the body (kept for inspection; not used for contacts any more)
     geometry.yaml         also lists the collision boxes: main body, front lip and sloped plates following the
@@ -12,7 +15,8 @@ about z and shifted. Outputs (sim3d/assets/generated/, regenerated from the STEP
     wheel.stl             one wheel, centred on its axle, axle along y
     geometry.yaml         measured dimensions used by the MJCF builder (and to update the spec)
 
-    uv run python -m sim3d.build_assets [--step sim3d/assets/robot.step]
+    SUMO_SPEC=private/robot_spec.yaml SUMO_ASSETS=private/assets \
+        uv run python -m sim3d.build_assets --step private/robot.step
 """
 
 from __future__ import annotations
@@ -26,10 +30,8 @@ import numpy as np
 import trimesh
 import yaml
 
+from sumo.config import ASSETS_DIR as OUT
 from sumo.config import get, load_spec
-
-ASSETS = Path(__file__).resolve().parent / "assets"
-OUT = ASSETS / "generated"
 
 
 def load_solids(step: Path) -> list[trimesh.Trimesh]:
@@ -90,7 +92,7 @@ def collision_boxes(body: trimesh.Trimesh, t: float, clearance: float, edge_r: f
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--step", type=Path, default=ASSETS / "robot.step")
+    ap.add_argument("--step", type=Path, required=True)
     ap.add_argument("--scoop-slabs", type=int, default=2, help="convex slabs across the curved scoop")
     ap.add_argument("--plate-thickness", type=float, default=0.0008,
                     help="scoop plates (collision boxes), m; below sim.sim3d.blade_edge_radius")
@@ -152,7 +154,7 @@ def main() -> None:
     boxes, edge = collision_boxes(body, args.plate_thickness, args.underbody_clearance,
                                   get(load_spec(), "sim.sim3d.blade_edge_radius"))
     geom = {
-        "source": str(args.step.relative_to(ASSETS.parent.parent)).replace("\\", "/"),
+        "source": args.step.name,
         "body_length": float(b_hi[0] - b_lo[0]),
         "body_width": float(b_hi[1] - b_lo[1]),
         "body_height": float(b_hi[2] - b_lo[2]),

@@ -6,10 +6,14 @@ Its parameter name is the dotted path with `_rand` removed, e.g.
     controller.control_rate_rand_hz   -> "controller.control_rate_hz"
 Parameters under `robot.` are sampled per robot (shape [num_envs, n_robots], both robots share the hardware spec),
 all others per environment (shape [num_envs]).
+
+The repo ships a demo robot. To run on your own hardware without committing its numbers, keep the files outside git
+and point to them: SUMO_SPEC=<robot_spec.yaml>, SUMO_ASSETS=<directory with geometry.yaml and the meshes>.
 """
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,7 +21,9 @@ from typing import Any
 import torch
 import yaml
 
-SPEC_PATH = Path(__file__).resolve().parent.parent / "robot_spec.yaml"
+ROOT = Path(__file__).resolve().parent.parent
+SPEC_PATH = Path(os.environ.get("SUMO_SPEC") or ROOT / "robot_spec.yaml")
+ASSETS_DIR = Path(os.environ.get("SUMO_ASSETS") or ROOT / "sim3d" / "assets" / "generated").resolve()
 RAND_TAG = "_rand"
 PER_ROBOT_PREFIX = "robot."
 

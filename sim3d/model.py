@@ -1,6 +1,6 @@
-"""MJCF of the dohyo and two robots, built from the CAD assets (sim3d/build_assets.py) and robot_spec.yaml.
+"""MJCF of the dohyo and two robots, built from the assets (sim3d/demo_assets.py or build_assets.py) and robot_spec.yaml.
 
-Geometry (meshes, axle position, wheel size) comes from sim3d/assets/generated/geometry.yaml, i.e. from the CAD;
+Geometry (meshes, axle position, wheel size) comes from geometry.yaml in the assets directory (demo robot by default);
 mass, centre of mass and every physical coefficient from the spec (nominal values here; SumoEnv3D overwrites them
 per world for randomization). Contacts use primitives only (analytic in MuJoCo, see build_assets): the body is a
 main box, a lip box, sloped plates along the scoop profile and a thin capsule along the blade edge (the sharp
@@ -26,9 +26,8 @@ import mujoco
 import numpy as np
 import yaml
 
+from sumo.config import ASSETS_DIR as GEN
 from sumo.config import get, load_spec
-
-GEN = Path(__file__).resolve().parent / "assets" / "generated"
 
 
 def load_geometry() -> dict:
@@ -45,7 +44,7 @@ def assets_xml() -> str:
 
 def robot_xml(name: str, pos: tuple[float, float], yaw: float, spec: dict, geo: dict, rgba: str) -> str:
     mass = get(spec, "robot.mass")
-    # robot.mass is the whole robot; it is split between body and wheels by their CAD volumes (uniform density)
+    # robot.mass is the whole robot; it is split between body and wheels by their volumes (uniform density)
     wheel_mass = mass * geo["wheel_volume_m3"] / (geo["body_volume_m3"] + 2 * geo["wheel_volume_m3"])
     com_x = geo["axle_x"] + get(spec, "robot.com_x_from_axle")
     com_z = get(spec, "robot.com_height")
@@ -66,7 +65,7 @@ def robot_xml(name: str, pos: tuple[float, float], yaw: float, spec: dict, geo: 
     )
     e = geo["blade_edge"]
     er = e["radius"]
-    assert abs(er - get(spec, "sim.sim3d.blade_edge_radius")) < 1e-9, "blade edge changed: run sim3d.build_assets"
+    assert abs(er - get(spec, "sim.sim3d.blade_edge_radius")) < 1e-9, "blade edge changed: regenerate the assets"
     cols += (f'<geom name="{name}_edge" type="capsule" size="{er} {W / 2 - er}" pos="{e["x"]} 0 {e["z"]}" '
              f'euler="90 0 0" contype="3" conaffinity="2" friction="{scoop} 0.005 0.0001" rgba="{rgba}" group="3"/>')
     wheels = "".join(f"""

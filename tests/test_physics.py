@@ -1,4 +1,4 @@
-"""Physics invariants (PLAN.md M1). RL exploits physics bugs, so every rule here guards a known way to cheat."""
+"""Physics invariants (docs/PLAN.md M1). RL exploits physics bugs, so every rule here guards a known way to cheat."""
 
 import math
 import time
@@ -74,7 +74,6 @@ def test_top_speed(spec):
     run(s, p, cmd(1, 1, 1), 2.0)
     v = s.vel[0, 0, 0].item()
     v_free = free_speed(spec, 1.0)
-    assert v_free == pytest.approx(0.75, abs=0.02)
     assert 0.85 * v_free < v < v_free  # only scoop drag and back-EMF slow it down
 
 
@@ -244,7 +243,7 @@ def test_box_contacts_corner_and_separated():
 
 def test_out_of_ring(spec):
     p, s = make(spec)
-    place(s, p, (0.0, 0.0), 0.0, (0.79, 0.0), 0.0)  # opponent CoM at 0.79 - 0.04 → inside 0.80
+    place(s, p, (0.0, 0.0), 0.0, (0.79, 0.0), 0.0)  # opponent CoM is behind its centre → inside 0.80
     assert not physics.com_out_of_ring(s, p).any()
     place(s, p, (0.0, 0.0), 0.0, (0.85, 0.0), 0.0)
     assert physics.com_out_of_ring(s, p)[0].tolist() == [False, True]

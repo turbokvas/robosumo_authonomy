@@ -6,14 +6,12 @@ import pytest
 import torch
 
 pytest.importorskip("mujoco_warp")
-if not torch.cuda.is_available():
-    pytest.skip("SumoEnv3D needs CUDA", allow_module_level=True)
 
 from sim3d.env3d import SumoEnv3D  # noqa: E402
 from sumo import physics  # noqa: E402
 from sumo.config import get, load_spec  # noqa: E402
 
-DEV = "cuda"
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 @pytest.fixture(scope="module")
