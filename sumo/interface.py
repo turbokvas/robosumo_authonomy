@@ -2,7 +2,7 @@
 
 Checkpoints are only interchangeable (fine-tuning, league, export) while this file is unchanged. Rules:
 - Do not change the composition, order, scaling or stack depth of the actor obs, or the action semantics, without
-  bumping INTERFACE_VERSION and noting it in PLAN.md. Loading a checkpoint of another version fails loudly.
+  bumping INTERFACE_VERSION and noting it in docs/PLAN.md. Loading a checkpoint of another version fails loudly.
 - Physics changes go through robot_spec.yaml only; they never touch this file.
 - The actor gets only what the robot's MCU has. Privileged state goes to the critic only.
 

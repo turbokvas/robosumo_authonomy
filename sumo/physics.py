@@ -6,7 +6,7 @@ Conventions
 - The state stores the centre-of-mass pose; the CoM sits at (com_x, 0) in the body frame.
 - Shapes: N envs, R = 2 robots (0 = ours, 1 = opponent), wheel index 0 = left, 1 = right.
 
-Model (PLAN.md, M1)
+Model (docs/PLAN.md, M1)
 - Motor: τ = u·(V/V_nom)·τ_stall − (τ_stall/ω₀)·ω, PWM deadband, first-order lag on the command.
 - Worm gear: the wheel is driven only by the motor. External forces can slow it down but never back-drive it,
   so the wheel speed stays between 0 and the free speed for the current command; at u = 0 it is locked.

@@ -1,7 +1,7 @@
 # M5 eval sets: nominal hardware vs the edges of what is being considered. Each scenario is a list of spec
 # overrides (train.eval --set syntax); randomization is off, both robots get the same hardware.
 #   uv run python -m train.eval --ckpt CKPT --extreme configs/eval_extreme.yaml [--sim 3d]
-# Done criterion (INTERFACE_AND_M5.md): win rate drop on each extreme scenario ≤ 15% of the nominal one.
+# Done criterion (docs/INTERFACE_AND_M5.md): win rate drop on each extreme scenario ≤ 15% of the nominal one.
 matches: 1024                      # per opponent per scenario
 opponents: [stationary, aggressive, cautious_edge_waiter, spinner, random_walker]
 scenarios:

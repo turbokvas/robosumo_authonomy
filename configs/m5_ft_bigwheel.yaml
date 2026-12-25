@@ -1,4 +1,4 @@
-# M5 fine-tune test (INTERFACE_AND_M5.md §3.5): bigger wheels, outside the trained range (fixed diameter),
+# M5 fine-tune test (docs/INTERFACE_AND_M5.md §3.5): bigger wheels, outside the trained range (fixed diameter),
 # fine-tuned from the final M5 policy. Compare with configs/m5_scratch_bigwheel.yaml at the same step budget.
 
 run_name: m5_ft_bigwheel
@@ -17,7 +17,7 @@ env:
     encoders: 0.5
     imu: 0.5
 
-reward:                            # shaping off: the draws were the tire model (see PROGRESS.md), not the reward
+reward:                            # shaping off: the draws were the tire model (see docs/PROGRESS.md), not the reward
   win: 10.0
   loss: -10.0
   draw: -4.0                       # 3D plateaued at ~30% clinch draws; owner's rule: −4 if no progress

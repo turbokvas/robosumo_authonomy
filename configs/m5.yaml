@@ -16,7 +16,7 @@ env:
     encoders: 0.5
     imu: 0.5
 
-reward:                            # shaping off: the draws were the tire model (see PROGRESS.md), not the reward
+reward:                            # shaping off: the draws were the tire model (see docs/PROGRESS.md), not the reward
   win: 10.0
   loss: -10.0
   draw: -4.0                       # 3D plateaued at ~30% clinch draws; owner's rule: −4 if no progress
